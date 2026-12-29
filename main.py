@@ -12,10 +12,21 @@ from langchain_community.vectorstores import FAISS
 from langchain_community.document_loaders import PyPDFDirectoryLoader
 
 load_dotenv()
-os.environ["GROQ_API_KEY"] = os.getenv("GROQ_API_KEY")
-os.environ["HF_TOKEN"] = os.getenv("HF_TOKEN")
 
-llm = ChatGroq(groq_api_key=os.getenv("GROQ_API_KEY"), model_name="llama-3.1-8b-instant")
+groq_api_key = os.getenv("GROQ_API_KEY")
+hf_token = os.getenv("HF_TOKEN")
+
+st.set_page_config(page_title="RAG Document Q&A", page_icon="📄")
+st.title("RAG Document Q&A | Groq + Llama3.1 + Hugging Face Embeddings")
+
+if not groq_api_key or not hf_token:
+    st.error("Missing API keys! Please ensure both GROQ_API_KEY and HF_TOKEN are set in your environment variables or .env file.")
+    st.stop()
+
+os.environ["GROQ_API_KEY"] = groq_api_key
+os.environ["HF_TOKEN"] = hf_token
+
+llm = ChatGroq(groq_api_key=groq_api_key, model_name="llama-3.1-8b-instant")
 embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
 
 prompt = ChatPromptTemplate.from_template(
@@ -48,9 +59,6 @@ def create_vector_embedding():
             st.success("Vector Database created successfully!")
         except Exception as e:
             st.error(f"Error creating vector embeddings: {str(e)}")
-
-st.set_page_config(page_title="RAG Document Q&A", page_icon="📄")
-st.title("RAG Document Q&A | Groq + Llama3.1 + Hugging Face Embeddings")
 
 user_prompt = st.text_input("Enter your question:")
 
